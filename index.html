@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>GOLD CELL OS PRO | Dados Locais</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            padding-bottom: 40px;
+        }
+        header {
+            background: #000000cc;
+            backdrop-filter: blur(10px);
+            padding: 18px 20px;
+            text-align: center;
+            border-bottom: 2px solid #d4af37;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f5e6b0, #d4af37);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .sub {
+            font-size: 12px;
+            color: #bbb;
+            margin-top: 5px;
+        }
+        .menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px;
+            background: #0f0f0f;
+            justify-content: center;
+            border-bottom: 1px solid #222;
+        }
+        .menu button {
+            background: #1e1e1e;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #f0f0f0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .menu button:hover {
+            background: #d4af37;
+            color: #000;
+            transform: scale(0.96);
+        }
+        .tela {
+            display: none;
+            padding: 24px 18px 50px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .tela.ativa {
+            display: block;
+        }
+        .card {
+            background: #131313;
+            border-radius: 28px;
+            padding: 22px;
+            margin-bottom: 20px;
+            border: 1px solid #2a2a2a;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+        }
+        h2, h3 {
+            color: #d4af37;
+            margin-bottom: 18px;
+            font-weight: 600;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            border: 1px solid #2e2e2e;
+            border-radius: 18px;
+            background: #1c1c1c;
+            color: white;
+            font-size: 14px;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #d4af37;
+            outline: none;
+            background: #252525;
+        }
+        .checklist {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px,1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .checklist label {
+            background: #1e1e1e;
+            padding: 8px 12px;
+            border-radius: 40px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        canvas {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #555;
+            cursor: crosshair;
+            display: block;
+            margin-bottom: 8px;
+            width: 100%;
+            height: auto;
+            touch-action: none;
+        }
+        .btn {
+            background: #d4af37;
+            color: #000;
+            font-weight: bold;
+            padding: 12px;
+            border: none;
+            border-radius: 40px;
+            width: 100%;
+            margin-top: 12px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .btn-secondary {
+            background: #333;
+            color: white;
+            margin-top: 5px;
+        }
+        .preview-img {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0 15px;
+        }
+        .preview-img img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid #d4af37;
+        }
+        .termo-box {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 20px;
+            margin: 15px 0;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #ccc;
+            border-left: 3px solid #d4af37;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .info-bar {
+            background: #1a1a1a;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+            border-top: 1px solid #2a2a2a;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .info-bar button {
+            background: #2c2c2c;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .info-bar button:hover {
+            background: #d4af37;
+            color: black;
+        }
+        .badge {
+            background: #d4af37;
+            color: black;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">⚡ GOLD CELL ⚡</div>
+    <div class="sub">ASSISTÊNCIA TÉCNICA PROFISSIONAL</div>
+    <div class="sub">(94) 99242-2529 | DADOS SALVOS LOCALMENTE</div>
+</header>
+<div class="menu">
+    <button onclick="abrirTela('os')">📱 ORDEM DE SERVIÇO</button>
+    <button onclick="abrirTela('compra')">📄 COMPRA E VENDA</button>
+    <button onclick="abrirTela('sucata')">♻️ CELULAR SUCATA</button>
+    <button onclick="abrirTela('dist')">📦 DISTRIBUIDORA</button>
+    <button onclick="abrirTela('gerenciar')">⚙️ GERENCIAR DADOS</button>
+</div>
+
+<!-- ======================= ORDEM DE SERVIÇO ======================= -->
+<div id="os" class="tela ativa">
+    <div class="card">
+        <h2>🔧 ORDEM DE SERVIÇO</h2>
+        <input type="text" id="osClienteNome" placeholder="Nome completo do cliente *">
+        <input type="text" id="osClienteCpf" placeholder="CPF">
+        <input type="tel" id="osClienteTelefone" placeholder="Telefone para contato">
+        <input type="text" id="osClienteEndereco" placeholder="Endereço">
+        <h3>📱 DADOS DO APARELHO</h3>
+        <select id="osMarca"><option>Samsung</option><option>Motorola</option><option>Apple</option><option>Xiaomi</option><option>Outros</option></select>
+        <input type="text" id="osModelo" placeholder="Modelo exato">
+        <input type="text" id="osImei" placeholder="IMEI (ou N° Série)">
+        <input type="text" id="osSenha" placeholder="Senha / padrão (se houver)">
+        <textarea id="osDefeito" rows="3" placeholder="Defeito relatado pelo cliente"></textarea>
+        <select id="osStatus"><option>Recebido</option><option>Em Análise</option><option>Aguardando Peça</option><option>Em Reparo</option><option>Pronto</option><option>Entregue</option></select>
+        <h3>✅ CHECKLIST TÉCNICO</h3>
+        <div class="checklist" id="osChecklist">
+            <label><input type="checkbox" value="Liga"> Liga</label><label><input type="checkbox" value="Touch"> Touch</label>
+            <label><input type="checkbox" value="Face ID"> Face ID</label><label><input type="checkbox" value="Digital"> Digital</label>
+            <label><input type="checkbox" value="Câmera"> Câmera</label><label><input type="checkbox" value="Wi-Fi"> Wi-Fi</label>
+            <label><input type="checkbox" value="Bluetooth"> Bluetooth</label><label><input type="checkbox" value="Microfone"> Microfone</label>
+            <label><input type="checkbox" value="Alto Falante"> Alto Falante</label><label><input type="checkbox" value="Carrega"> Carrega</label>
+            <label><input type="checkbox" value="Oxidação"> Oxidação</label><label><input type="checkbox" value="Molhado"> Molhado</label>
+        </div>
+        <h3>📸 FOTOS DO APARELHO (opcional)</h3>
+        <input type="file" id="osFotos" accept="image/*" multiple>
+        <div id="osFotosPreview" class="preview-img"></div>
+        <h3>💰 VALORES</h3>
+        <input type="text" id="osValorServico" placeholder="Valor do serviço (R$)">
+        <input type="text" id="osEntrada" placeholder="Valor pago (R$)">
+        <input type="text" id="osRestante" placeholder="Saldo restante">
+        <input type="text" id="osPrazo" placeholder="Prazo de entrega (ex: 5 dias)">
+        <textarea id="osObs" rows="2" placeholder="Observações adicionais"></textarea>
+        <h3>✍️ ASSINATURA DO CLIENTE</h3>
+        <canvas id="assinaturaOSCanvas" width="500" height="150" style="width:100%; height:150px; background:white;"></canvas>
+        <button class="btn-secondary" onclick="limparCanvas('assinaturaOSCanvas')">🗑️ LIMPAR ASSINATURA</button>
+        <button class="btn" id="btnSalvarOS">💾 SALVAR ORDEM DE SERVIÇO (PDF)</button>
+    </div>
+</div>
+
+<!-- ======================= COMPRA E VENDA ======================= -->
+<div id="compra" class="tela">
+    <div class="card">
+        <h2>🖋️ CONTRATO COMPRA E VENDA DE USADO</h2>
+        <h3>📌 COMPRADOR (GOLD CELL ou terceiro)</h3>
+        <input type="text" id="cvCompradorNome" placeholder="Nome completo do comprador">
+        <input type="text" id="cvCompradorCpf" placeholder="CPF do comprador">
+        <input type="text" id="cvCompradorRg" placeholder="RG do comprador">
+        <input type="tel" id="cvCompradorTelefone" placeholder="Telefone comprador">
+        <input type="text" id="cvCompradorEndereco" placeholder="Endereço comprador">
+        <h3>📌 VENDEDOR (antigo proprietário)</h3>
+        <input type="text" id="cvVendedorNome" placeholder="Nome completo do vendedor">
+        <input type="text" id="cvVendedorCpf" placeholder="CPF do vendedor">
+        <input type="text" id="cvVendedorRg" placeholder="RG do vendedor">
+        <input type="tel" id="cvVendedorTelefone" placeholder="Telefone vendedor">
+        <input type="text" id="cvVendedorEndereco" placeholder="Endereço vendedor">
+        <h3>📱 DADOS DO APARELHO NEGOCIADO</h3>
+        <input type="text" id="cvMarca" placeholder="Marca (ex: Apple, Samsung)">
+        <input type="text" id="cvModelo" placeholder="Modelo exato">
+        <input type="text" id="cvCor" placeholder="Cor">
+        <input type="text" id="cvImei1" placeholder="IMEI 1">
+        <input type="text" id="cvImei2" placeholder="IMEI 2 (se houver)">
+        <input type="text" id="cvEstado" placeholder="Estado de conservação (bom, com marcas, etc)">
+        <input type="text" id="cvAcessorios" placeholder="Acessórios incluídos (carregador, capa, etc)">
+        <input type="text" id="cvValor" placeholder="Valor da negociação (R$)">
+        <select id="cvGarantia"><option>Sem Garantia</option><option>30 Dias</option><option>60 Dias</option><option>90 Dias</option></select>
+        <h3>📜 TERMO DE CIÊNCIA E RESPONSABILIDADE</h3>
+        <div class="termo-box">
+            <p><strong>TERMO DE COMPRA E VENDA DE APARELHO USADO</strong></p>
+            <p>O COMPRADOR declara que vistoriou o aparelho pessoalmente, testou suas funcionalidades básicas e está plenamente ciente do estado de conservação, eventuais marcas de uso, funcionamento e defeitos aparentes no momento da negociação.</p>
+            <p>O VENDEDOR declara ser o legítimo proprietário do aparelho descrito, responsabilizando-se pela origem lícita do bem, não havendo qualquer impedimento legal, furto, roubo ou restrição judicial. O VENDEDOR autoriza a transferência de posse e propriedade nos termos da lei civil.</p>
+            <p>Após a assinatura deste termo e pagamento do valor ajustado, a negociação torna-se irrevogável e irretratável, salvo vícios ocultos de segurança pública. Ambas as partes declaram ter lido e concordado.</p>
+        </div>
+        <h3>✍️ ASSINATURA DO COMPRADOR</h3>
+        <canvas id="assinaturaCompradorCanvas" width="500" height="120" style="width:100%; height:120px; background:white;"></canvas>
+        <button class="btn-secondary" onclick="limparCanvas('assinaturaCompradorCanvas')">LIMPAR</button>
+        <h3>✍️ ASSINATURA DO VENDEDOR</h3>
+        <canvas id="assinaturaVendedorCanvas" width="500" height="120" style="width:100%; height:120px; background:white;"></canvas>
+        <button class="btn-secondary" onclick="limparCanvas('assinaturaVendedorCanvas')">LIMPAR</button>
+        <button class="btn" id="btnSalvarCompra">💾 SALVAR CONTRATO (PDF)</button>
+    </div>
+</div>
+
+<!-- ======================= CELULAR SUCATA ======================= -->
+<div id="sucata" class="tela">
+    <div class="card">
+        <h2>♻️ TERMO DE COMPRA PARA REAPROVEITAMENTO (SUCATA)</h2>
+        <h3>📌 DADOS DO VENDEDOR</h3>
+        <input type="text" id="sucataNome" placeholder="Nome completo do vendedor *">
+        <input type="text" id="sucataCpf" placeholder="CPF do vendedor">
+        <input type="text" id="sucataRg" placeholder="RG">
+        <input type="tel" id="sucataTelefone" placeholder="Telefone">
+        <input type="text" id="sucataEndereco" placeholder="Endereço completo">
+        <h3>📱 DADOS DO APARELHO (SUCATA)</h3>
+        <input type="text" id="sucataMarca" placeholder="Marca">
+        <input type="text" id="sucataModelo" placeholder="Modelo">
+        <input type="text" id="sucataImei1" placeholder="IMEI 1 (ou N° Série)">
+        <input type="text" id="sucataImei2" placeholder="IMEI 2 (se disponível)">
+        <input type="text" id="sucataCor" placeholder="Cor">
+        <input type="text" id="sucataEstado" placeholder="Estado (não liga, tela quebrada, etc)">
+        <input type="text" id="sucataValor" placeholder="Valor pago ao vendedor (R$)">
+        <h3>📜 TERMO COMPLETO DE CIÊNCIA E RESPONSABILIDADE</h3>
+        <div class="termo-box">
+            <p><strong>TERMO DE COMPRA DE APARELHO PARA REAPROVEITAMENTO DE PEÇAS</strong></p>
+            <p>Pelo presente instrumento, o VENDEDOR declara ser o legítimo proprietário do aparelho descrito neste documento, assumindo inteira responsabilidade pela origem, posse e procedência do equipamento.</p>
+            <p>O VENDEDOR declara, sob as penas da lei, que o aparelho não é produto de furto, roubo, apropriação indébita, receptação ou qualquer outra prática ilícita prevista na legislação brasileira.</p>
+            <p>O VENDEDOR declara que todas as informações fornecidas são verdadeiras, responsabilizando-se civil e criminalmente por eventuais omissões ou declarações falsas.</p>
+            <p>A GOLD CELL adquire o equipamento para fins de reaproveitamento de peças, reciclagem, desmontagem técnica, recuperação de componentes ou descarte ambientalmente adequado.</p>
+            <p>No ato da aquisição, foi realizada consulta visual e preliminar do aparelho, não sendo constatado impedimento aparente relacionado à identificação do equipamento ou restrições conhecidas naquele momento.</p>
+            <p>Caso posteriormente seja constatada qualquer irregularidade relacionada à propriedade, procedência ou situação jurídica do aparelho, o VENDEDOR responderá integralmente perante as autoridades competentes, nos termos da legislação vigente.</p>
+            <p>O VENDEDOR autoriza expressamente que a GOLD CELL realize desmontagem, substituição, reaproveitamento, reciclagem, descarte ou comercialização das peças e componentes provenientes do aparelho objeto deste termo.</p>
+            <p>Após a assinatura deste documento e o recebimento do valor ajustado entre as partes, a negociação será considerada definitiva, irretratável e irrevogável.</p>
+            <p>O VENDEDOR declara ter lido, compreendido e concordado integralmente com todas as cláusulas deste termo.</p>
+        </div>
+        <h3>✍️ ASSINATURA DO VENDEDOR (SUCATA)</h3>
+        <canvas id="assinaturaSucataCanvas" width="500" height="120" style="width:100%; height:120px; background:white;"></canvas>
+        <button class="btn-secondary" onclick="limparCanvas('assinaturaSucataCanvas')">LIMPAR ASSINATURA</button>
+        <button class="btn" id="btnSalvarSucata">💾 SALVAR TERMO SUCATA (PDF)</button>
+    </div>
+</div>
+
+<!-- ======================= DISTRIBUIDORA ======================= -->
+<div id="dist" class="tela">
+    <div class="card">
+        <h2>📦 REGISTRO DISTRIBUIDORA / FORNECEDOR</h2>
+        <input type="text" id="distNome" placeholder="Nome da distribuidora / fornecedor">
+        <input type="text" id="distProduto" placeholder="Produto (peça, acessório, equipamento)">
+        <input type="text" id="distQuantidade" placeholder="Quantidade">
+        <input type="text" id="distValor" placeholder="Valor total (R$)">
+        <select id="distSituacao"><option>Pago</option><option>A Pagar</option><option>Devolvido</option></select>
+        <textarea id="distObs" rows="3" placeholder="Observações sobre a compra"></textarea>
+        <button class="btn" id="btnSalvarDist">💾 SALVAR REGISTRO</button>
+    </div>
+</div>
+
+<!-- ======================= GERENCIAR DADOS ======================= -->
+<div id="gerenciar" class="tela">
+    <div class="card">
+        <h2>⚙️ GERENCIAR DADOS LOCAIS</h2>
+        <p style="margin-bottom: 20px;">Todos os seus registros (OS, contratos, sucatas, distribuidora) são salvos automaticamente no <strong>armazenamento interno do seu dispositivo</strong> (localStorage). Eles permanecem mesmo se você fechar o navegador.</p>
+        <div style="background: #1a1a1a; padding: 15px; border-radius: 20px; margin-bottom: 20px; text-align: center;">
+            <span class="badge" id="totalRegistros">0</span>
+            <span style="margin-left: 10px;">registros salvos atualmente</span>
+        </div>
+        <button class="btn" id="btnExportarDados" style="background: #2c6e2c;">📀 EXPORTAR TODOS OS DADOS (BACKUP)</button>
+        <input type="file" id="inputRestaurar" accept=".json" style="margin-top: 15px; display: none;">
+        <button class="btn" id="btnImportarDados" style="background: #b87c00;">📂 IMPORTAR BACKUP</button>
+        <button class="btn" id="btnLimparDados" style="background: #8b3c3c;">⚠️ LIMPAR TODOS OS DADOS (IRREVERSÍVEL)</button>
+        <p style="margin-top: 20px; font-size: 12px; color: #aaa;">✔️ Os PDFs são baixados na pasta "Downloads" do seu dispositivo.<br>✔️ As fotos e assinaturas são armazenadas dentro do próprio banco de dados do app.</p>
+    </div>
+</div>
+
+<div class="info-bar">
+    <span>📱 Dados salvos localmente</span>
+    <button onclick="abrirTela('gerenciar')">⚙️ Gerenciar</button>
+</div>
+
+<script>
+    // ========== CONFIGURAÇÕES GLOBAIS ==========
+    let globalRecords = [];
+    let contador = parseInt(localStorage.getItem("goldcell_contador") || "1500");
+    
+    function salvarStorage() {
+        localStorage.setItem("goldcell_full_records", JSON.stringify(globalRecords));
+        localStorage.setItem("goldcell_contador", contador);
+        atualizarContadorTela();
+    }
+    function carregarStorage() {
+        let data = localStorage.getItem("goldcell_full_records");
+        if(data) globalRecords = JSON.parse(data);
+        else globalRecords = [];
+        if(!localStorage.getItem("goldcell_contador")) localStorage.setItem("goldcell_contador","1500");
+        contador = parseInt(localStorage.getItem("goldcell_contador"));
+        atualizarContadorTela();
+    }
+    function atualizarContadorTela() {
+        const span = document.getElementById("totalRegistros");
+        if(span) span.innerText = globalRecords.length;
+    }
+    function gerarNumero(tipo) {
+        let num = tipo + "-" + String(contador).padStart(6,"0");
+        contador++;
+        salvarStorage();
+        return num;
+    }
+    
+    // ========== ASSINATURAS DIGITAIS (FUNCIONA 100%) ==========
+    function setupCanvas(canvasId) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        canvas.width = 500;
+        canvas.height = canvasId.includes("OS") ? 150 : 120;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        
+        let drawing = false;
+        
+        const getCoordinates = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            let x = (clientX - rect.left) * scaleX;
+            let y = (clientY - rect.top) * scaleY;
+            x = Math.min(Math.max(0, x), canvas.width);
+            y = Math.min(Math.max(0, y), canvas.height);
+            return { x, y };
+        };
+        
+        const start = (e) => {
+            drawing = true;
+            e.preventDefault();
+            const { x, y } = getCoordinates(e);
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        };
+        
+        const draw = (e) => {
+            if (!drawing) return;
+            e.preventDefault();
+            const { x, y } = getCoordinates(e);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        };
+        
+        const end = () => {
+            drawing = false;
+            ctx.beginPath();
+        };
+        
+        canvas.addEventListener("mousedown", start);
+        canvas.addEventListener("mousemove", draw);
+        canvas.addEventListener("mouseup", end);
+        canvas.addEventListener("mouseleave", end);
+        canvas.addEventListener("touchstart", start);
+        canvas.addEventListener("touchmove", draw);
+        canvas.addEventListener("touchend", end);
+        canvas.addEventListener("touchcancel", end);
+    }
+    
+    window.limparCanvas = function(canvasId) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    };
+    
+    function getCanvasData(canvasId) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return "";
+        return canvas.toDataURL("image/png");
+    }
+    
+    // ========== FOTOS ==========
+    const fotosInput = document.getElementById("osFotos");
+    if (fotosInput) {
+        fotosInput.addEventListener("change", (e) => {
+            const preview = document.getElementById("osFotosPreview");
+            preview.innerHTML = "";
+            Array.from(e.target.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = document.createElement("img");
+                    img.src = ev.target.result;
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+    }
+    
+    async function getFotosBase64() {
+        const files = document.getElementById("osFotos").files;
+        const bases = [];
+        for (let file of files) {
+            const data = await new Promise(resolve => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.readAsDataURL(file);
+            });
+            bases.push(data);
+        }
+        return bases;
+    }
+    
+    // ========== GERAR PDF ==========
+    async function gerarPDF(registro) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(18);
+        doc.setTextColor(0, 0, 0);
+        doc.text("GOLD CELL ASSISTÊNCIA TÉCNICA", 20, 20);
+        doc.setFontSize(9);
+        doc.setTextColor(80, 80, 80);
+        doc.text("(94) 99242-2529 | Documento eletrônico com assinatura", 20, 30);
+        doc.setDrawColor(212, 175, 55);
+        doc.line(20, 35, 190, 35);
+        
+        doc.setFontSize(12);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`${registro.tipo} - ${registro.numero}`, 20, 50);
+        doc.text(`Data: ${new Date(registro.data).toLocaleString()}`, 20, 60);
+        
+        let y = 75;
+        
+        if (registro.tipo === "OS") {
+            doc.text(`Cliente: ${registro.clienteNome || "—"}`, 20, y); y += 7;
+            doc.text(`Telefone: ${registro.clienteTelefone || "—"}`, 20, y); y += 7;
+            doc.text(`Aparelho: ${registro.marca} ${registro.modelo} | IMEI: ${registro.imei}`, 20, y); y += 7;
+            doc.text(`Defeito: ${registro.defeito || "—"}`, 20, y); y += 7;
+            doc.text(`Valor: R$ ${registro.valorServico || "0"} | Entrada: ${registro.entrada || "0"} | Restante: ${registro.restante || "0"}`, 20, y); y += 7;
+            doc.text(`Prazo: ${registro.prazo || "—"} | Status: ${registro.status}`, 20, y); y += 10;
+            doc.text(`Checklist: ${(registro.checklist || []).join(", ")}`, 20, y); y += 15;
+            if (registro.assinatura) {
+                try {
+                    doc.addImage(registro.assinatura, "PNG", 20, y, 70, 30);
+                    doc.text("Assinatura do cliente", 20, y + 35);
+                    y += 45;
+                } catch(e) {}
+            }
+            if (registro.fotos && registro.fotos.length > 0) {
+                doc.text("Foto do aparelho:", 20, y);
+                try {
+                    doc.addImage(registro.fotos[0], "JPEG", 20, y + 5, 50, 40);
+                } catch(e) {}
+            }
+        } 
+        else if (registro.tipo === "COMPRA_VENDA") {
+            doc.text(`Comprador: ${registro.compradorNome || "—"} | CPF: ${registro.compradorCpf || "—"}`, 20, y); y += 7;
+            doc.text(`Vendedor: ${registro.vendedorNome || "—"} | CPF: ${registro.vendedorCpf || "—"}`, 20, y); y += 7;
+            doc.text(`Aparelho: ${registro.marca} ${registro.modelo} | Valor: R$ ${registro.valor || "0"}`, 20, y); y += 10;
+            doc.text("Termo de ciência anexo ao contrato físico.", 20, y); y += 8;
+            if (registro.assinaturaComprador) {
+                doc.addImage(registro.assinaturaComprador, "PNG", 20, y, 65, 25);
+                doc.text("Ass. Comprador", 20, y + 30);
+            }
+            if (registro.assinaturaVendedor) {
+                doc.addImage(registro.assinaturaVendedor, "PNG", 105, y, 65, 25);
+                doc.text("Ass. Vendedor", 105, y + 30);
+            }
+        } 
+        else if (registro.tipo === "SUCATA") {
+            doc.text(`Vendedor: ${registro.vendedorNome || "—"} | CPF: ${registro.cpf || "—"}`, 20, y); y += 7;
+            doc.text(`Aparelho: ${registro.marca} ${registro.modelo} | IMEI: ${registro.imei1 || ""}`, 20, y); y += 7;
+            doc.text(`Valor pago: R$ ${registro.valor || "0"} | Estado: ${registro.estado || "—"}`, 20, y); y += 12;
+            doc.setFontSize(9);
+            doc.text("O vendedor declara propriedade lícita e autoriza o reaproveitamento de peças,", 20, y); y += 5;
+            doc.text("assumindo integral responsabilidade civil e criminal, conforme termo completo.", 20, y); y += 10;
+            if (registro.assinatura) {
+                doc.addImage(registro.assinatura, "PNG", 20, y, 80, 30);
+                doc.text("Assinatura do Vendedor (Sucata)", 20, y + 35);
+            }
+        }
+        else if (registro.tipo === "DISTRIBUIDORA") {
+            doc.text(`Fornecedor: ${registro.nome || "—"}`, 20, y); y += 7;
+            doc.text(`Produto: ${registro.produto || "—"} | Quantidade: ${registro.quantidade || "—"}`, 20, y); y += 7;
+            doc.text(`Valor: R$ ${registro.valor || "0"} | Situação: ${registro.situacao || "—"}`, 20, y);
+        }
+        
+        doc.save(`${registro.numero}.pdf`);
+    }
+    
+    // ========== SALVAR REGISTROS (OS, COMPRA, SUCATA, DIST) ==========
+    document.getElementById("btnSalvarOS").addEventListener("click", async () => {
+        const checklist = Array.from(document.querySelectorAll("#osChecklist input:checked")).map(cb => cb.value);
+        const fotos = await getFotosBase64();
+        const osData = {
+            tipo: "OS",
+            numero: gerarNumero("OS"),
+            data: new Date().toISOString(),
+            clienteNome: document.getElementById("osClienteNome").value,
+            clienteCpf: document.getElementById("osClienteCpf").value,
+            clienteTelefone: document.getElementById("osClienteTelefone").value,
+            clienteEndereco: document.getElementById("osClienteEndereco").value,
+            marca: document.getElementById("osMarca").value,
+            modelo: document.getElementById("osModelo").value,
+            imei: document.getElementById("osImei").value,
+            senha: document.getElementById("osSenha").value,
+            defeito: document.getElementById("osDefeito").value,
+            status: document.getElementById("osStatus").value,
+            checklist: checklist,
+            valorServico: document.getElementById("osValorServico").value,
+            entrada: document.getElementById("osEntrada").value,
+            restante: document.getElementById("osRestante").value,
+            prazo: document.getElementById("osPrazo").value,
+            obs: document.getElementById("osObs").value,
+            assinatura: getCanvasData("assinaturaOSCanvas"),
+            fotos: fotos
+        };
+        globalRecords.push(osData);
+        salvarStorage();
+        await gerarPDF(osData);
+        alert(`OS ${osData.numero} salva com sucesso! PDF gerado. Dados salvos localmente.`);
+        // Limpar formulário
+        document.querySelectorAll("#os input, #os textarea, #os select").forEach(i => i.value = "");
+        document.getElementById("osFotosPreview").innerHTML = "";
+        limparCanvas("assinaturaOSCanvas");
+    });
+    
+    document.getElementById("btnSalvarCompra").addEventListener("click", async () => {
+        const compraData = {
+            tipo: "COMPRA_VENDA",
+            numero: gerarNumero("CV"),
+            data: new Date().toISOString(),
+            compradorNome: document.getElementById("cvCompradorNome").value,
+            compradorCpf: document.getElementById("cvCompradorCpf").value,
+            compradorRg: document.getElementById("cvCompradorRg").value,
+            compradorTelefone: document.getElementById("cvCompradorTelefone").value,
+            compradorEndereco: document.getElementById("cvCompradorEndereco").value,
+            vendedorNome: document.getElementById("cvVendedorNome").value,
+            vendedorCpf: document.getElementById("cvVendedorCpf").value,
+            vendedorRg: document.getElementById("cvVendedorRg").value,
+            vendedorTelefone: document.getElementById("cvVendedorTelefone").value,
+            vendedorEndereco: document.getElementById("cvVendedorEndereco").value,
+            marca: document.getElementById("cvMarca").value,
+            modelo: document.getElementById("cvModelo").value,
+            cor: document.getElementById("cvCor").value,
+            imei1: document.getElementById("cvImei1").value,
+            imei2: document.getElementById("cvImei2").value,
+            estado: document.getElementById("cvEstado").value,
+            acessorios: document.getElementById("cvAcessorios").value,
+            valor: document.getElementById("cvValor").value,
+            garantia: document.getElementById("cvGarantia").value,
+            assinaturaComprador: getCanvasData("assinaturaCompradorCanvas"),
+            assinaturaVendedor: getCanvasData("assinaturaVendedorCanvas")
+        };
+        globalRecords.push(compraData);
+        salvarStorage();
+        await gerarPDF(compraData);
+        alert("Contrato de compra e venda salvo com assinaturas! Dados salvos localmente.");
+        document.querySelectorAll("#compra input, #compra select").forEach(i => i.value = "");
+        limparCanvas("assinaturaCompradorCanvas");
+        limparCanvas("assinaturaVendedorCanvas");
+    });
+    
+    document.getElementById("btnSalvarSucata").addEventListener("click", async () => {
+        const sucataData = {
+            tipo: "SUCATA",
+            numero: gerarNumero("SC"),
+            data: new Date().toISOString(),
+            vendedorNome: document.getElementById("sucataNome").value,
+            cpf: document.getElementById("sucataCpf").value,
+            rg: document.getElementById("sucataRg").value,
+            telefone: document.getElementById("sucataTelefone").value,
+            endereco: document.getElementById("sucataEndereco").value,
+            marca: document.getElementById("sucataMarca").value,
+            modelo: document.getElementById("sucataModelo").value,
+            imei1: document.getElementById("sucataImei1").value,
+            imei2: document.getElementById("sucataImei2").value,
+            cor: document.getElementById("sucataCor").value,
+            estado: document.getElementById("sucataEstado").value,
+            valor: document.getElementById("sucataValor").value,
+            assinatura: getCanvasData("assinaturaSucataCanvas")
+        };
+        globalRecords.push(sucataData);
+        salvarStorage();
+        await gerarPDF(sucataData);
+        alert("Termo de sucata salvo com assinatura! Dados salvos localmente.");
+        document.querySelectorAll("#sucata input").forEach(i => i.value = "");
+        limparCanvas("assinaturaSucataCanvas");
+    });
+    
+    document.getElementById("btnSalvarDist").addEventListener("click", async () => {
+        const distData = {
+            tipo: "DISTRIBUIDORA",
+            numero: gerarNumero("DIST"),
+            data: new Date().toISOString(),
+            nome: document.getElementById("distNome").value,
+            produto: document.getElementById("distProduto").value,
+            quantidade: document.getElementById("distQuantidade").value,
+            valor: document.getElementById("distValor").value,
+            situacao: document.getElementById("distSituacao").value,
+            obs: document.getElementById("distObs").value
+        };
+        globalRecords.push(distData);
+        salvarStorage();
+        await gerarPDF(distData);
+        alert("Registro de distribuidora salvo! Dados salvos localmente.");
+        document.querySelectorAll("#dist input, #dist select, #dist textarea").forEach(i => i.value = "");
+    });
+    
+    // ========== GERENCIAMENTO DE DADOS ==========
+    document.getElementById("btnExportarDados").addEventListener("click", () => {
+        const dataStr = JSON.stringify(globalRecords, null, 2);
+        const blob = new Blob([dataStr], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `goldcell_backup_${new Date().toISOString().slice(0,19)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        alert("Backup exportado com sucesso!");
+    });
+    
+    document.getElementById("btnImportarDados").addEventListener("click", () => {
+        document.getElementById("inputRestaurar").click();
+    });
+    
+    document.getElementById("inputRestaurar").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const dados = JSON.parse(ev.target.result);
+                if (Array.isArray(dados)) {
+                    globalRecords = dados;
+                    salvarStorage();
+                    alert(`Backup restaurado! ${globalRecords.length} registros carregados.`);
+                    atualizarContadorTela();
+                } else {
+                    alert("Arquivo inválido.");
+                }
+            } catch (err) {
+                alert("Erro ao ler o arquivo.");
+            }
+        };
+        reader.readAsText(file);
+    });
+    
+    document.getElementById("btnLimparDados").addEventListener("click", () => {
+        if (confirm("⚠️ ATENÇÃO: Isso vai APAGAR TODOS os seus registros (OS, contratos, etc.) permanentemente. Deseja continuar?")) {
+            globalRecords = [];
+            contador = 1500;
+            salvarStorage();
+            alert("Todos os dados foram limpos! O app foi resetado.");
+            atualizarContadorTela();
+        }
+    });
+    
+    function abrirTela(id) {
+        document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
+        document.getElementById(id).classList.add("ativa");
+    }
+    window.abrirTela = abrirTela;
+    
+    // Inicialização
+    carregarStorage();
+    setupCanvas("assinaturaOSCanvas");
+    setupCanvas("assinaturaCompradorCanvas");
+    setupCanvas("assinaturaVendedorCanvas");
+    setupCanvas("assinaturaSucataCanvas");
+    atualizarContadorTela();
+</script>
+</body>
+</html>
